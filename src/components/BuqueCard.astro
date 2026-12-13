@@ -1,0 +1,175 @@
+---
+import { whatsappAtelie } from "../data/atelie";
+
+interface Props {
+  nome: string;
+  imagem: string;
+  descricaoImagem: string;
+  preco?: number;
+  destaque?: boolean;
+  trechoItalico?: string;
+}
+
+const {
+  nome,
+  imagem,
+  descricaoImagem,
+  preco,
+  destaque = false,
+  trechoItalico = "",
+} = Astro.props;
+
+const finalItalico = nome.endsWith(trechoItalico) ? trechoItalico : "";
+const inicioTitulo = nome.slice(0, nome.length - finalItalico.length).trimEnd();
+
+const valor = preco === undefined
+  ? "Sob consulta"
+  : preco.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    });
+
+const telefone = whatsappAtelie.replace(/\D/g, "");
+const mensagem = `Olá! Vi o buquê ${nome} no site e gostaria de saber a disponibilidade.`;
+const linkWhatsApp = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
+---
+
+<article class:list={["buque", { destaque }]}>
+  <img
+    src={imagem}
+    alt={descricaoImagem}
+    loading={destaque ? "eager" : "lazy"}
+  />
+
+  <div class="detalhes">
+    {destaque ? (
+      <div>
+        <p class="categoria">Buquê de cetim feito à mão</p>
+        <h1>{inicioTitulo}{finalItalico && <> <em>{finalItalico}</em></>}</h1>
+      </div>
+    ) : (
+      <h3>{nome}</h3>
+    )}
+
+    <p class="preco">{valor}</p>
+
+    {telefone && (
+      <a
+        class="botao"
+        href={linkWhatsApp}
+        aria-label={`Pedir o buquê ${nome} pelo WhatsApp`}
+      >
+        Quero este buquê <span aria-hidden="true">↗</span>
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  .buque img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .detalhes {
+    padding-block: 1.25rem;
+  }
+
+  h1,
+  h3 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-weight: 400;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 7vw, 6.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  h1 em {
+    display: block;
+  }
+
+  h3 {
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+  }
+
+  .categoria {
+    margin: 0 0 1rem;
+    color: var(--latao);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .preco {
+    margin: 0.9rem 0 1.1rem;
+  }
+
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    min-height: 44px;
+    padding: 0.8rem 1.15rem;
+    background: var(--azul);
+    color: var(--marfim);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .botao:hover {
+    background: var(--bordo);
+  }
+
+  .botao:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -5px;
+  }
+
+  .destaque {
+    display: grid;
+    align-items: center;
+    background: var(--azul);
+    color: var(--marfim);
+  }
+
+  .destaque .detalhes {
+    padding: clamp(2rem, 5vw, 4.5rem) var(--margem);
+  }
+
+  .destaque img {
+    height: clamp(20rem, 65vw, 34rem);
+    aspect-ratio: auto;
+    object-position: center;
+  }
+
+  .destaque .botao {
+    background: var(--marfim);
+    color: var(--azul);
+  }
+
+  .destaque .botao:hover {
+    background: white;
+  }
+
+  @media (min-width: 44rem) {
+    .destaque {
+      grid-template-columns: 0.85fr 1.15fr;
+    }
+
+    .destaque img {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .destaque .detalhes {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+</style>

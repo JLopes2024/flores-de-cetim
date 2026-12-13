@@ -1,16 +1,214 @@
 ---
+import BuqueCard from "../components/BuqueCard.astro";
+import { whatsappAtelie } from "../data/atelie";
+
+const telefone = whatsappAtelie.replace(/\D/g, "");
+const mensagem = "Olá! Vi os buquês de cetim no site e gostaria de combinar as cores e a data de uma encomenda.";
+const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Conheça os buquês de cetim feitos à mão em Vicente de Carvalho, Guarujá. Escolha um modelo e converse pelo WhatsApp."
+    />
+    <title>Flores de Cetim | Buquês artesanais em Guarujá</title>
+  </head>
+
+  <body>
+    <header class="cabecalho">
+      <div class="marca">
+        <strong>Flores de Cetim</strong>
+        <span>Vicente de Carvalho · Guarujá</span>
+      </div>
+
+      <nav aria-label="Navegação principal">
+        <a href="#galeria">Buquês</a>
+        <a href="#encomenda">Encomendar</a>
+      </nav>
+    </header>
+
+    <main>
+      <BuqueCard
+        destaque
+        nome="Azul e branco"
+        trechoItalico="e branco"
+        imagem="/imagens/azul-e-branco.png"
+        descricaoImagem="Rosas de cetim azul-royal entre flores brancas e folhagens."
+      />
+
+      <section class="galeria" id="galeria" aria-labelledby="titulo-galeria">
+        <h2 id="titulo-galeria">Os buquês</h2>
+
+        <div class="grade">
+          <BuqueCard
+            nome="Bordô com folhagens"
+            imagem="/imagens/bordo-com-folhagens.png"
+            descricaoImagem="Rosas bordô com folhagens verdes, envolvidas em papel vinho."
+          />
+
+          <BuqueCard
+            nome="Rosa e turquesa"
+            imagem="/imagens/rosa-e-turquesa.png"
+            descricaoImagem="Buquê de rosas de cetim pink e turquesa em embalagem preta."
+          />
+        </div>
+      </section>
+
+      <section class="encomenda" id="encomenda" aria-labelledby="titulo-encomenda">
+        <div>
+          <h2 id="titulo-encomenda">Qual cor você <em>imaginou?</em></h2>
+          <p>Conte a combinação de cores e a data que você tem em mente.</p>
+        </div>
+
+        {telefone && (
+          <a class="botao-encomenda" href={linkEncomenda}>
+            Conversar no WhatsApp <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </section>
+    </main>
+  </body>
 </html>
+
+<style>
+  :global(*) {
+    box-sizing: border-box;
+  }
+
+  :global(html) {
+    --azul: #111d2b;
+    --marfim: #f5efe3;
+    --latao: #c3a36b;
+    --bordo: #70283e;
+    --margem: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  body {
+    margin: 0;
+    background: var(--azul);
+    color: var(--marfim);
+    font-family: system-ui, sans-serif;
+  }
+
+  .cabecalho,
+  main {
+    width: min(100%, 76rem);
+    margin-inline: auto;
+  }
+
+  .cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.25rem var(--margem);
+    border-bottom: 1px solid var(--latao);
+  }
+
+  .marca {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .marca strong {
+    font: 400 clamp(1.6rem, 3vw, 2.25rem) Georgia, serif;
+  }
+
+  .marca span {
+    font-size: 0.875rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .galeria,
+  .encomenda {
+    padding: clamp(2rem, 5vw, 4rem) var(--margem);
+  }
+
+  .galeria {
+    background: var(--marfim);
+    color: var(--azul);
+  }
+
+  h2 {
+    margin: 0;
+    font: 400 clamp(2.25rem, 5vw, 3.75rem) / 1.1 Georgia, serif;
+  }
+
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-top: 1.75rem;
+  }
+
+  .encomenda {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    background: var(--bordo);
+  }
+
+  .encomenda p {
+    margin: 0.75rem 0 0;
+    line-height: 1.6;
+  }
+
+  .botao-encomenda {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    padding: 0.9rem 1.25rem;
+    background: var(--marfim);
+    color: var(--azul);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .botao-encomenda:hover {
+    background: white;
+  }
+
+  .botao-encomenda:focus-visible {
+    outline: 2px solid var(--marfim);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 44rem) {
+    .grade {
+      grid-template-columns: 1fr;
+    }
+
+    .encomenda {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.5rem;
+    }
+  }
+</style>

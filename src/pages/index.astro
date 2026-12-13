@@ -1,48 +1,83 @@
 ---
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/dm-sans";
+
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
 import BuqueCard from "../components/BuqueCard.astro";
+
 import { whatsappAtelie } from "../data/atelie";
 
 const telefone = whatsappAtelie.replace(/\D/g, "");
-const mensagem = "Olá! Vi os buquês de cetim no site e gostaria de combinar as cores e a data de uma encomenda.";
-const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
+
+const mensagem =
+  "Olá! Vi os buquês de cetim no site e gostaria de combinar as cores e a data de uma encomenda.";
+
+const linkEncomenda =
+  `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
 ---
 
 <!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+
     <meta
       name="description"
       content="Conheça os buquês de cetim feitos à mão em Vicente de Carvalho, Guarujá. Escolha um modelo e converse pelo WhatsApp."
     />
-    <title>Flores de Cetim | Buquês artesanais em Guarujá</title>
+
+    <link
+      rel="icon"
+      href="/favicon.ico"
+      sizes="16x16 32x32 48x48"
+    />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+    />
+
+    <meta name="theme-color" content="#101C2B" />
+
+    <title>
+      Flores de Cetim | Buquês artesanais em Guarujá
+    </title>
   </head>
 
-  <body>
-    <header class="cabecalho">
-      <div class="marca">
-        <strong>Flores de Cetim</strong>
-        <span>Vicente de Carvalho · Guarujá</span>
-      </div>
+  <body id="inicio">
 
-      <nav aria-label="Navegação principal">
-        <a href="#galeria">Buquês</a>
-        <a href="#encomenda">Encomendar</a>
-      </nav>
-    </header>
+    <!-- HEADER -->
+
+    <Header />
 
     <main>
-      <BuqueCard
-        destaque
+
+      <!-- HERO -->
+
+      <Hero
         nome="Azul e branco"
-        trechoItalico="e branco"
         imagem="/imagens/azul-e-branco.png"
         descricaoImagem="Rosas de cetim azul-royal entre flores brancas e folhagens."
       />
 
-      <section class="galeria" id="galeria" aria-labelledby="titulo-galeria">
-        <h2 id="titulo-galeria">Os buquês</h2>
+      <!-- GALERIA -->
+
+      <section
+        class="galeria"
+        id="galeria"
+        aria-labelledby="titulo-galeria"
+      >
+        <h2 id="titulo-galeria">
+          Os buquês
+        </h2>
 
         <div class="grade">
           <BuqueCard
@@ -59,89 +94,83 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
         </div>
       </section>
 
-      <section class="encomenda" id="encomenda" aria-labelledby="titulo-encomenda">
+      <!-- ENCOMENDAS -->
+
+      <section
+        class="encomenda"
+        id="encomenda"
+        aria-labelledby="titulo-encomenda"
+      >
         <div>
-          <h2 id="titulo-encomenda">Qual cor você <em>imaginou?</em></h2>
-          <p>Conte a combinação de cores e a data que você tem em mente.</p>
+          <h2 id="titulo-encomenda">
+            Qual cor você <em>imaginou?</em>
+          </h2>
+
+          <p>
+            Conte a combinação de cores e a data que
+            você tem em mente.
+          </p>
         </div>
 
         {telefone && (
-          <a class="botao-encomenda" href={linkEncomenda}>
-            Conversar no WhatsApp <span aria-hidden="true">↗</span>
+          <a
+            class="botao-encomenda"
+            href={linkEncomenda}
+          >
+            Conversar no WhatsApp
+            <span aria-hidden="true">↗</span>
           </a>
         )}
       </section>
+
     </main>
   </body>
 </html>
 
 <style>
+  /* =========================
+     CONFIGURAÇÕES GLOBAIS
+  ========================= */
+
   :global(*) {
     box-sizing: border-box;
   }
 
   :global(html) {
-    --azul: #111d2b;
-    --marfim: #f5efe3;
-    --latao: #c3a36b;
-    --bordo: #70283e;
+    --azul: #101c2b;
+    --marfim: #faf5ea;
+    --latao: #d9b984;
+    --bordo: #70233b;
+
+    --titulo: "Cormorant Garamond Variable", Georgia, serif;
+    --texto: "DM Sans Variable", system-ui, sans-serif;
+
     --margem: clamp(1.25rem, 4vw, 3rem);
+
+    scroll-padding-top: 6.5rem;
   }
 
   body {
     margin: 0;
     background: var(--azul);
     color: var(--marfim);
-    font-family: system-ui, sans-serif;
+    font-family: var(--texto);
   }
 
-  .cabecalho,
   main {
     width: min(100%, 76rem);
     margin-inline: auto;
   }
 
-  .cabecalho {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding: 1.25rem var(--margem);
-    border-bottom: 1px solid var(--latao);
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html) {
+      scroll-behavior: smooth;
+    }
   }
 
-  .marca {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .marca strong {
-    font: 400 clamp(1.6rem, 3vw, 2.25rem) Georgia, serif;
-  }
-
-  .marca span {
-    font-size: 0.875rem;
-  }
-
-  nav {
-    display: flex;
-    gap: 1.25rem;
-  }
-
-  nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  nav a:hover,
-  nav a:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-  }
+  /* =========================
+     GALERIA
+  ========================= */
 
   .galeria,
   .encomenda {
@@ -155,21 +184,31 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
 
   h2 {
     margin: 0;
-    font: 400 clamp(2.25rem, 5vw, 3.75rem) / 1.1 Georgia, serif;
+
+    font-family: var(--titulo);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
   }
 
   .grade {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
     gap: clamp(1.5rem, 4vw, 3rem);
     margin-top: 1.75rem;
   }
+
+  /* =========================
+     ENCOMENDAS
+  ========================= */
 
   .encomenda {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 2rem;
+
     background: var(--bordo);
   }
 
@@ -182,17 +221,25 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
     flex-shrink: 0;
+
+    gap: 0.75rem;
     padding: 0.9rem 1.25rem;
+
     background: var(--marfim);
     color: var(--azul);
+
     text-decoration: none;
     font-weight: 600;
+
+    transition:
+      background-color 0.3s ease,
+      transform 0.3s ease;
   }
 
   .botao-encomenda:hover {
-    background: white;
+    background: var(--latao);
+    transform: translateY(-3px);
   }
 
   .botao-encomenda:focus-visible {
@@ -200,7 +247,11 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
     outline-offset: 4px;
   }
 
-  @media (max-width: 44rem) {
+  /* =========================
+     RESPONSIVIDADE
+  ========================= */
+
+  @media (max-width: 768px) {
     .grade {
       grid-template-columns: 1fr;
     }
@@ -209,6 +260,20 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
       flex-direction: column;
       align-items: stretch;
       gap: 1.5rem;
+    }
+
+    .botao-encomenda {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .botao-encomenda {
+      transition: none;
+    }
+
+    .botao-encomenda:hover {
+      transform: none;
     }
   }
 </style>

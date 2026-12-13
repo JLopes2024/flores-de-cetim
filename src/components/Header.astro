@@ -1,0 +1,366 @@
+---
+const links = [
+  { nome: "Início", url: "#inicio" },
+  { nome: "Buquês", url: "#galeria" },
+  { nome: "Encomendar", url: "#encomenda" },
+];
+---
+
+<header class="header">
+  <div class="container">
+    <!-- LOGOTIPO -->
+
+    <a href="#inicio" class="marca">
+      <img
+        src="/monograma.svg"
+        alt=""
+        width="60"
+        height="61"
+      />
+
+      <div class="marca-texto">
+        <strong>Flores <em>de</em> Cetim</strong>
+        <span>Vicente de Carvalho · Guarujá</span>
+      </div>
+    </a>
+
+    <!-- MENU DESKTOP -->
+
+    <nav class="menu-desktop" aria-label="Principal">
+      {links.map((link) => (
+        <a href={link.url}>
+          {link.nome}
+        </a>
+      ))}
+    </nav>
+
+    <!-- MENU MOBILE -->
+
+    <details class="menu-mobile">
+      <summary aria-label="Menu de navegação">
+        <span></span>
+        <span></span>
+        <span></span>
+      </summary>
+
+      <nav class="menu-aberto" aria-label="Principal móvel">
+        {links.map((link) => (
+          <a href={link.url}>
+            {link.nome}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>(
+    ".menu-mobile"
+  );
+
+  if (menu) {
+    const links = menu.querySelectorAll("a");
+
+    links.forEach((link) => {
+      link.addEventListener("click", () => {
+        menu.open = false;
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target as Node)) {
+        menu.open = false;
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    background: rgba(16, 28, 43, 0.94);
+    backdrop-filter: blur(18px);
+  }
+
+  .container {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: min(100%, 76rem);
+    margin-inline: auto;
+    padding: 1.2rem var(--margem);
+
+    border-bottom: 1px solid rgba(217, 185, 132, 0.4);
+  }
+
+  /* LOGOTIPO */
+
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+
+    color: var(--marfim);
+    text-decoration: none;
+  }
+
+  .marca img {
+    width: 58px;
+    height: auto;
+  }
+
+  .marca-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .marca-texto strong {
+    font-family: var(--titulo);
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .marca-texto em {
+    color: var(--latao);
+    font-weight: 500;
+  }
+
+  .marca-texto span {
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* DESKTOP */
+
+  .menu-desktop {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .menu-desktop a {
+    position: relative;
+
+    color: var(--marfim);
+    text-decoration: none;
+    font-size: 0.95rem;
+
+    transition: color 0.3s ease;
+  }
+
+  .menu-desktop a::after {
+    content: "";
+
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+
+    width: 0;
+    height: 1px;
+
+    background: var(--latao);
+
+    transition: width 0.3s ease;
+  }
+
+  .menu-desktop a:hover {
+    color: var(--latao);
+  }
+
+  .menu-desktop a:hover::after {
+    width: 100%;
+  }
+
+  .menu-desktop a:last-child {
+    padding: 0.8rem 1.5rem;
+    border: 1px solid var(--latao);
+
+    transition: 0.3s ease;
+  }
+
+  .menu-desktop a:last-child:hover {
+    background: var(--latao);
+    color: var(--azul);
+  }
+
+  .menu-desktop a:last-child::after {
+    display: none;
+  }
+
+  /* MOBILE */
+
+  .menu-mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 1rem 1.25rem;
+    }
+
+    .menu-desktop {
+      display: none;
+    }
+
+    .menu-mobile {
+      display: block;
+    }
+
+    .marca {
+      gap: 0.5rem;
+    }
+
+    .marca img {
+      width: 42px;
+    }
+
+    .marca-texto strong {
+      font-size: 1.65rem;
+    }
+
+    .marca-texto span {
+      font-size: 0.68rem;
+    }
+
+    /* HAMBÚRGUER */
+
+    summary {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+
+      width: 44px;
+      height: 44px;
+
+      cursor: pointer;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary span {
+      display: block;
+
+      width: 26px;
+      height: 2px;
+
+      background: var(--latao);
+      border-radius: 2px;
+
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    summary span:nth-child(2) {
+      width: 19px;
+      align-self: flex-end;
+      margin-right: 9px;
+    }
+
+    /* TRANSFORMAÇÃO EM X */
+
+    details[open] summary span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    details[open] summary span:nth-child(2) {
+      opacity: 0;
+    }
+
+    details[open] summary span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* PAINEL DE NAVEGAÇÃO */
+
+    .menu-aberto {
+      position: absolute;
+      top: 100%;
+      left: 0;
+
+      display: flex;
+      flex-direction: column;
+
+      width: 100%;
+      padding: 1.5rem;
+
+      background: var(--azul);
+
+      border-bottom: 1px solid var(--latao);
+
+      box-shadow: 0 20px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    details[open] .menu-aberto {
+      animation: abrirMenu 0.35s ease;
+    }
+
+    .menu-aberto a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      padding: 1rem 0;
+
+      font-family: var(--titulo);
+      font-size: 2rem;
+      font-weight: 500;
+
+      color: var(--marfim);
+      text-decoration: none;
+
+      border-bottom: 1px solid rgba(217, 185, 132, 0.2);
+    }
+
+    .menu-aberto a span {
+      color: var(--latao);
+      font-size: 1.2rem;
+    }
+
+    .menu-aberto a:last-child {
+      border-bottom: none;
+    }
+  }
+
+  @keyframes abrirMenu {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-aberto,
+    summary span,
+    .menu-desktop a,
+    .menu-desktop a::after {
+      animation: none !important;
+      transition: none;
+    }
+  }
+</style>

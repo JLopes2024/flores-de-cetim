@@ -1,4 +1,7 @@
 ---
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+import "@fontsource-variable/dm-sans";
 import BuqueCard from "../components/BuqueCard.astro";
 import { whatsappAtelie } from "../data/atelie";
 
@@ -16,13 +19,17 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
       name="description"
       content="Conheça os buquês de cetim feitos à mão em Vicente de Carvalho, Guarujá. Escolha um modelo e converse pelo WhatsApp."
     />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#101C2B" />
     <title>Flores de Cetim | Buquês artesanais em Guarujá</title>
   </head>
 
   <body>
     <header class="cabecalho">
       <div class="marca">
-        <strong>Flores de Cetim</strong>
+        <img src="/monograma.svg" alt="" width="64" height="65" />
+        <strong>Flores <em>de</em> Cetim</strong>
         <span>Vicente de Carvalho · Guarujá</span>
       </div>
 
@@ -81,10 +88,12 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
   }
 
   :global(html) {
-    --azul: #111d2b;
-    --marfim: #f5efe3;
-    --latao: #c3a36b;
-    --bordo: #70283e;
+    --azul: #101C2B;
+    --marfim: #FAF5EA;
+    --latao: #D9B984;
+    --bordo: #70233B;
+    --titulo: "Cormorant Garamond Variable", Georgia, serif;
+    --texto: "DM Sans Variable", system-ui, sans-serif;
     --margem: clamp(1.25rem, 4vw, 3rem);
   }
 
@@ -92,7 +101,7 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
     margin: 0;
     background: var(--azul);
     color: var(--marfim);
-    font-family: system-ui, sans-serif;
+    font-family: var(--texto);
   }
 
   .cabecalho,
@@ -113,15 +122,30 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
 
   .marca {
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: auto 1fr;
+    column-gap: clamp(0.6rem, 1vw, 1rem);
+    align-items: center;
+  }
+
+  .marca img {
+    grid-row: 1 / 3;
+    width: clamp(2.75rem, 5vw, 4rem);
+    height: auto;
+  }
+
+  .marca em {
+    font-weight: 500;
+    color: var(--latao);
   }
 
   .marca strong {
-    font: 400 clamp(1.6rem, 3vw, 2.25rem) Georgia, serif;
+    font: 600 clamp(1.75rem, 3.2vw, 2.55rem) / 1.05 var(--titulo);
   }
 
   .marca span {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.025em;
+    margin-top: 0.2rem;
   }
 
   nav {
@@ -155,7 +179,7 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
 
   h2 {
     margin: 0;
-    font: 400 clamp(2.25rem, 5vw, 3.75rem) / 1.1 Georgia, serif;
+    font: 500 clamp(2.5rem, 5vw, 4rem) / 1.05 var(--titulo);
   }
 
   .grade {
@@ -192,7 +216,7 @@ const linkEncomenda = `https://wa.me/${telefone}?text=${encodeURIComponent(mensa
   }
 
   .botao-encomenda:hover {
-    background: white;
+    background: var(--latao);
   }
 
   .botao-encomenda:focus-visible {

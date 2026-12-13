@@ -80,14 +80,14 @@ const linkWhatsApp = `https://wa.me/${telefone}?text=${encodeURIComponent(mensag
   h1,
   h3 {
     margin: 0;
-    font-family: Georgia, serif;
-    font-weight: 400;
+    font-family: var(--titulo);
+    font-weight: 500;
   }
 
   h1 {
-    font-size: clamp(3.5rem, 7vw, 6.75rem);
+    font-size: clamp(3.75rem, 7.6vw, 7rem);
     line-height: 0.98;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.025em;
   }
 
   h1 em {
@@ -95,14 +95,15 @@ const linkWhatsApp = `https://wa.me/${telefone}?text=${encodeURIComponent(mensag
   }
 
   h3 {
-    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
   }
 
   .categoria {
     margin: 0 0 1rem;
     color: var(--latao);
     font-size: 0.875rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    font-weight: 500;
   }
 
   .preco {
@@ -154,7 +155,7 @@ const linkWhatsApp = `https://wa.me/${telefone}?text=${encodeURIComponent(mensag
   }
 
   .destaque .botao:hover {
-    background: white;
+    background: var(--latao);
   }
 
   @media (min-width: 44rem) {

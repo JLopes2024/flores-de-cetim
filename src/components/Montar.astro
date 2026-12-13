@@ -1,0 +1,728 @@
+---
+import { whatsappAtelie } from "../data/atelie";
+
+import {
+  buques,
+  cores,
+  embalagens,
+  tamanhos,
+  moeda,
+  cartao,
+  simulacao,
+} from "../data/catalogo";
+
+const telefone =
+  whatsappAtelie.replace(/\D/g, "");
+---
+
+<section
+  id="montar"
+  aria-labelledby="titulo-montar"
+>
+  <!-- FOTOGRAFIA -->
+
+  <figure>
+    <img
+      src={buques[0].imagem}
+      alt={buques[0].alt}
+      loading="lazy"
+    />
+
+    <figcaption>
+      Foto de referência · As cores e a quantidade
+      podem variar.
+    </figcaption>
+  </figure>
+
+  <!-- CONFIGURADOR -->
+
+  <form
+    data-tel={telefone}
+    onsubmit="return false"
+  >
+    <h2 id="titulo-montar">
+      Monte <em>seu buquê</em>
+    </h2>
+
+    <!-- MODELO -->
+
+    <label for="base">
+      Modelo de referência
+    </label>
+
+    <select
+      id="base"
+      name="modelo"
+    >
+      {
+        buques.map((b) => (
+          <option value={b.nome}>
+            {b.nome} · {b.colecao}
+          </option>
+        ))
+      }
+    </select>
+
+    <!-- QUANTIDADE -->
+
+    <fieldset>
+      <legend>Quantidade de rosas</legend>
+
+      <div>
+        {
+          tamanhos.map((n) => (
+            <label>
+              <input
+                type="radio"
+                name="quantidade"
+                value={n}
+                checked={n === 12}
+              />
+
+              <span>{n}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <!-- CORES -->
+
+    {
+      (["principal", "secundaria"] as const).map(
+        (tipo) => (
+          <fieldset>
+            <legend>
+              {tipo === "principal"
+                ? "Cor principal"
+                : "Cor secundária"}
+
+              {" · "}
+
+              <em id={tipo}>
+                {buques[0][tipo]}
+              </em>
+            </legend>
+
+            <div class="cores">
+              {
+                Object.entries(cores).map(
+                  ([nome, hex]) => (
+                    <label title={nome}>
+                      <input
+                        type="radio"
+                        name={tipo}
+                        value={nome}
+                        aria-label={nome}
+                        checked={
+                          nome === buques[0][tipo]
+                        }
+                      />
+
+                      <span
+                        style={{
+                          "--cor": hex,
+                        }}
+                      ></span>
+                    </label>
+                  )
+                )
+              }
+            </div>
+          </fieldset>
+        )
+      )
+    }
+
+    <!-- EMBALAGEM -->
+
+    <fieldset>
+      <legend>Embalagem</legend>
+
+      <div>
+        {
+          embalagens.map((embalagem, i) => (
+            <label>
+              <input
+                type="radio"
+                name="papel"
+                value={embalagem}
+                checked={i === 0}
+              />
+
+              <span>{embalagem}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <!-- CARTÃO -->
+
+    <label class="extra">
+      <input
+        type="checkbox"
+        name="cartao"
+      />
+
+      Adicionar cartão (+ {moeda(cartao)})
+    </label>
+
+    <!-- DEDICATÓRIA -->
+
+    <label id="recado" hidden>
+      Dedicatória
+
+      <textarea
+        name="texto"
+        rows="2"
+        maxlength="180"
+        placeholder="Escreva sua mensagem"
+      ></textarea>
+    </label>
+
+    <!-- ORÇAMENTO -->
+
+    <p>
+      {simulacao ? "Simulação" : "Total estimado"}
+
+      <output aria-live="polite"></output>
+    </p>
+
+    <small>
+      Confirme o valor, as cores disponíveis e a
+      data com o ateliê.
+    </small>
+
+    <!-- WHATSAPP -->
+
+    {
+      telefone && (
+        <a hidden>
+          Solicitar orçamento no WhatsApp ↗
+        </a>
+      )
+    }
+
+    <noscript>
+      Ative o JavaScript para calcular ou
+      <a href="#encomenda">
+        fale com o ateliê
+      </a>.
+    </noscript>
+  </form>
+</section>
+
+<script>
+  import {
+    buques,
+    moeda,
+    cartao,
+    simulacao,
+    tamanhos,
+  } from "../data/catalogo";
+
+  // ELEMENTOS
+
+  const secao =
+    document.querySelector<HTMLElement>("#montar")!;
+
+  const form = secao.querySelector("form")!;
+
+  const modelo = form.querySelector("select")!;
+
+  const foto = secao.querySelector("img")!;
+
+  const pedido =
+    form.querySelector<HTMLAnchorElement>(
+      "a[hidden]"
+    );
+
+  const mensagem =
+    form.querySelector("textarea")!;
+
+  const incluir =
+    form.querySelector<HTMLInputElement>(
+      '[name="cartao"]'
+    )!;
+
+  // FUNÇÕES AUXILIARES
+
+  const radio = (nome: string) =>
+    form.elements.namedItem(nome) as RadioNodeList;
+
+  const produto = () =>
+    buques.find(
+      (b) => b.nome === modelo.value
+    ) ?? buques[0];
+
+  // ATUALIZAR ORÇAMENTO
+
+  function atualizar() {
+    const b = produto();
+
+    const qtd = Number(
+      radio("quantidade").value
+    ) as (typeof tamanhos)[number];
+
+    const total = moeda(
+      b.precos[qtd] +
+        (incluir.checked ? cartao : 0)
+    );
+
+    const cor = radio("principal").value;
+
+    const detalhe = radio("secundaria").value;
+
+    form.querySelector(
+      "#principal"
+    )!.textContent = cor;
+
+    form.querySelector(
+      "#secundaria"
+    )!.textContent = detalhe;
+
+    form.querySelector<HTMLElement>(
+      "#recado"
+    )!.hidden = !incluir.checked;
+
+    form.querySelector("output")!.value = total;
+
+    if (!pedido) return;
+
+    // MENSAGEM DO WHATSAPP
+
+    const texto = [
+      "Olá! Gostaria de um orçamento para um buquê de cetim.",
+
+      "",
+
+      "Referência: " +
+        b.nome +
+        " (" +
+        b.colecao +
+        ")",
+
+      "Rosas: " + qtd,
+
+      "Cor principal: " + cor,
+
+      "Cor secundária: " + detalhe,
+
+      "Embalagem: " + radio("papel").value,
+
+      "Cartão: " +
+        (incluir.checked
+          ? mensagem.value.trim() || "Sim"
+          : "Não"),
+
+      "",
+
+      (simulacao
+        ? "Simulação ilustrativa: "
+        : "Estimativa: ") + total,
+
+      "",
+
+      "Pode confirmar o valor e a disponibilidade?",
+    ].join("\n");
+
+    pedido.href =
+      "https://wa.me/" +
+      form.dataset.tel +
+      "?text=" +
+      encodeURIComponent(texto);
+
+    pedido.hidden = false;
+  }
+
+  // SELEÇÃO DO MODELO
+
+  function selecionar() {
+    const b = produto();
+
+    foto.src = b.imagem;
+
+    foto.alt = b.alt;
+
+    radio("principal").value = b.principal;
+
+    radio("secundaria").value = b.secundaria;
+
+    atualizar();
+  }
+
+  // EVENTOS
+
+  modelo.addEventListener(
+    "change",
+    selecionar
+  );
+
+  form.addEventListener(
+    "input",
+    atualizar
+  );
+
+  // INTEGRAÇÃO COM HERO E GALERIA
+
+  document
+    .querySelectorAll<HTMLAnchorElement>(
+      "[data-modelo]"
+    )
+    .forEach((link) => {
+      link.addEventListener("click", () => {
+        modelo.value = link.dataset.modelo!;
+
+        incluir.checked = !!link.dataset.frase;
+
+        mensagem.value =
+          link.dataset.frase || "";
+
+        selecionar();
+      });
+    });
+
+  // INICIALIZAÇÃO
+
+  selecionar();
+</script>
+
+<style>
+  /* ESTRUTURA */
+
+  section {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    background: var(--marfim);
+    color: var(--azul);
+  }
+
+  /* FOTOGRAFIA */
+
+  figure {
+    margin: 0;
+
+    position: relative;
+
+    overflow: hidden;
+
+    background: var(--azul);
+  }
+
+  img {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transform: scale(1.13);
+    transform-origin: left center;
+  }
+
+  figcaption {
+    position: absolute;
+
+    bottom: 0;
+
+    width: 100%;
+
+    padding: 3rem 1rem 1rem;
+
+    color: white;
+
+    background: linear-gradient(
+      transparent,
+      #101c2bea
+    );
+
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  /* FORMULÁRIO */
+
+  form {
+    padding:
+      clamp(1.5rem, 3vw, 3rem)
+      var(--margem);
+
+    min-width: 0;
+  }
+
+  h2 {
+    font-family: var(--titulo);
+    font-size: clamp(2.35rem, 4vw, 3.7rem);
+    font-weight: 500;
+    line-height: 1;
+
+    color: var(--bordo);
+
+    margin: 0 0 1.5rem;
+  }
+
+  fieldset {
+    margin: 1rem 0 0;
+
+    border: none;
+
+    padding: 0;
+
+    min-width: 0;
+  }
+
+  legend,
+  label {
+    font-weight: 600;
+    font-size: 0.94rem;
+
+    padding: 0;
+  }
+
+  legend em {
+    font-weight: 400;
+  }
+
+  /* OPÇÕES */
+
+  div {
+    display: flex;
+
+    gap: 0.3rem;
+
+    margin-top: 0.4rem;
+
+    flex-wrap: wrap;
+  }
+
+  div label {
+    position: relative;
+
+    flex: 1;
+    min-width: 2rem;
+  }
+
+  div input {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    margin: 0;
+
+    opacity: 0;
+
+    cursor: pointer;
+  }
+
+  span {
+    display: grid;
+    place-items: center;
+
+    min-height: 44px;
+
+    border: 1px solid #99856a;
+    border-radius: 0.45rem;
+
+    font-weight: 500;
+
+    transition:
+      background 200ms ease,
+      color 200ms ease;
+  }
+
+  input:checked + span {
+    background: var(--azul);
+    color: white;
+  }
+
+  /* AMOSTRAS DE CETIM */
+
+  .cores label {
+    flex: 0 0 44px;
+
+    height: 44px;
+
+    display: grid;
+    place-items: center;
+  }
+
+  .cores label span {
+    width: 33px;
+    min-height: 33px;
+
+    border-radius: 50%;
+
+    border: 1px solid #101c2b33;
+
+    background:
+      linear-gradient(
+        130deg,
+        #0003,
+        transparent 32%,
+        #fff6 50%,
+        transparent 66%,
+        #0003
+      ),
+      var(--cor);
+
+    transition: transform 200ms ease;
+  }
+
+  .cores label:hover span {
+    transform: scale(1.1);
+  }
+
+  .cores input:checked + span {
+    outline: 2px solid var(--azul);
+    outline-offset: 2px;
+  }
+
+  /* ACESSIBILIDADE */
+
+  div label:has(:focus-visible) {
+    outline: 3px dashed var(--bordo);
+    outline-offset: 1px;
+  }
+
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--bordo);
+    outline-offset: 3px;
+  }
+
+  /* CAMPOS */
+
+  select,
+  textarea {
+    width: 100%;
+
+    padding: 0.7rem;
+
+    font: inherit;
+
+    background: transparent;
+    color: inherit;
+
+    border: 1px solid #99856a;
+    border-radius: 0.45rem;
+
+    margin-top: 0.45rem;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  /* CARTÃO */
+
+  .extra {
+    display: flex;
+
+    gap: 0.5rem;
+
+    align-items: center;
+
+    margin: 0.85rem 0;
+
+    min-height: 44px;
+
+    cursor: pointer;
+  }
+
+  .extra input {
+    width: 1.2rem;
+    height: 1.2rem;
+
+    accent-color: var(--bordo);
+  }
+
+  /* TOTAL */
+
+  p {
+    border-top: 1px solid #af936d;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    padding-top: 0.8rem;
+
+    margin: 1rem 0 0.3rem;
+  }
+
+  output {
+    color: var(--bordo);
+
+    font-family: var(--titulo);
+    font-size: 2.25rem;
+    font-weight: 600;
+  }
+
+  small {
+    line-height: 1.5;
+  }
+
+  /* WHATSAPP */
+
+  a:not([hidden]) {
+    display: block;
+
+    padding: 1rem;
+
+    background: var(--azul);
+    color: white;
+
+    text-align: center;
+
+    margin-top: 1rem;
+
+    font-weight: 600;
+    text-decoration: none;
+
+    transition:
+      background 250ms ease,
+      transform 250ms ease;
+  }
+
+  a:hover {
+    background: var(--bordo);
+
+    transform: translateY(-2px);
+  }
+
+  /* RESPONSIVIDADE */
+
+  @media (max-width: 52rem) {
+    section {
+      grid-template-columns: 1fr;
+    }
+
+    figure {
+      height: clamp(14rem, 70vw, 26rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    span,
+    .cores label span,
+    a:not([hidden]) {
+      transition: none;
+    }
+
+    a:hover,
+    .cores label:hover span {
+      transform: none;
+    }
+  }
+</style>

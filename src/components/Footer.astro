@@ -1,75 +1,427 @@
 ---
 import { whatsappAtelie } from "../data/atelie";
 
-const telefone = whatsappAtelie.replace(/\D/g, "");
-const ano = new Date().getFullYear();
+const tel =
+  whatsappAtelie.replace(/\D/g, "");
+
+const contato =
+  "https://wa.me/" +
+  tel +
+  "?text=" +
+  encodeURIComponent(
+    "Olá! Vi os buquês de cetim no site e gostaria de fazer uma encomenda."
+  );
 ---
 
 <footer>
-  <div class="linha">
-    <div class="assinatura">
-      <img src="/monograma.svg" alt="" width="48" height="49" />
-      <div>
-        <strong>Flores de Cetim</strong>
-        <span>Vicente de Carvalho · Guarujá, SP</span>
-      </div>
-    </div>
+  <!-- IDENTIDADE -->
 
-    <nav aria-label="Contato e navegação do rodapé">
-      <a href="https://www.instagram.com/floresdecetim08/">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5"/>
-          <circle cx="12" cy="12" r="4.2"/>
-          <circle cx="17.4" cy="6.6" r=".6"/>
-        </svg>
-        Instagram
-      </a>
-      {telefone && (
-        <a href={`https://wa.me/${telefone}`}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 17a10 10 0 1 1 3.4 3.4L2 22z"/>
-            <path d="M8 7c-3 2 5 11 8 9l1-2-3-1-1 1-3-3 1-1-1-3z"/>
-          </svg>
-          WhatsApp
-        </a>
-      )}
-      <a href="#inicio">Voltar ao topo ↑</a>
-    </nav>
+  <div class="marca">
+    <img
+      src="/monograma.svg"
+      alt=""
+      width="55"
+      height="56"
+    />
+
+    <strong>
+      Flores <em>de</em> Cetim
+    </strong>
+
+    <span>
+      Vicente de Carvalho · Guarujá, SP
+    </span>
   </div>
-  <div class="linha creditos">
-    <span>© {ano} Flores de Cetim</span>
-    <span>Desenvolvido por Jefferson Lopes</span>
+
+  <!-- NAVEGAÇÃO -->
+
+  <nav aria-label="Ateliê">
+    <a href="#colecoes">
+      Coleções
+    </a>
+
+    <a href="#galeria">
+      Buquês
+    </a>
+
+    <a href="#montar">
+      Personalizar
+    </a>
+
+    <a href="#sobre">
+      Sobre
+    </a>
+  </nav>
+
+  <!-- CONTATO -->
+
+  <nav aria-label="Contato">
+    <a
+      href="https://www.instagram.com/floresdecetim08/"
+    >
+      Instagram ↗
+    </a>
+
+    {
+      tel && (
+        <a href={contato}>
+          WhatsApp ↗
+        </a>
+      )
+    }
+
+    <a href="#inicio">
+      Voltar ao topo ↑
+    </a>
+  </nav>
+
+  <!-- CRÉDITOS -->
+
+  <div class="creditos">
+    <span>
+      © {new Date().getFullYear()} Flores de Cetim
+    </span>
+
+    <span>
+      Desenvolvido por Jefferson Lopes
+    </span>
   </div>
 </footer>
 
+<!-- WHATSAPP FLUTUANTE -->
+
+{
+  tel && (
+    <a
+      id="flutuante"
+      hidden
+      href={contato}
+      aria-label="Conversar no WhatsApp"
+    >
+      <svg
+        width="27"
+        height="27"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        aria-hidden="true"
+      >
+        <path
+          d="M4 17a10 10 0 1 1 3.4 3.4L2 22z"
+        />
+
+        <path
+          d="M8 7c-3 2 5 11 8 9l1-2-3-1-1 1-3-3 1-1-1-3z"
+        />
+      </svg>
+    </a>
+  )
+}
+
+<script>
+  const atalho =
+    document.querySelector<HTMLElement>(
+      "#flutuante"
+    );
+
+  if ("IntersectionObserver" in window) {
+    // ========================================
+    // VISIBILIDADE DO WHATSAPP
+    // ========================================
+
+    const bloqueios = new Set<Element>();
+
+    const visibilidade =
+      new IntersectionObserver((entradas) => {
+        for (const entrada of entradas) {
+          if (entrada.isIntersecting) {
+            bloqueios.add(entrada.target);
+          } else {
+            bloqueios.delete(entrada.target);
+          }
+        }
+
+        if (atalho) {
+          atalho.hidden = bloqueios.size > 0;
+        }
+      });
+
+    document
+      .querySelectorAll(
+        "#colecoes, #montar, #encomenda, footer"
+      )
+      .forEach((elemento) => {
+        visibilidade.observe(elemento);
+      });
+
+    // ========================================
+    // ANIMAÇÕES DURANTE A ROLAGEM
+    // ========================================
+
+    if (
+      !matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
+    ) {
+      const revelar =
+        new IntersectionObserver((entradas) => {
+          for (const entrada of entradas) {
+            if (!entrada.isIntersecting) {
+              continue;
+            }
+
+            entrada.target.classList.add(
+              "revelado"
+            );
+
+            revelar.unobserve(
+              entrada.target
+            );
+          }
+        });
+
+      document
+        .querySelectorAll(
+          "#galeria h2, #montar figure, #sobre > div, #encomenda > div, footer .marca"
+        )
+        .forEach((elemento) => {
+          revelar.observe(elemento);
+        });
+    }
+  }
+</script>
+
 <style>
+  /* ========================================
+     FOOTER
+  ======================================== */
+
   footer {
+    display: grid;
+
+    grid-template-columns: 2fr 1fr 1fr;
+
+    gap: 2rem;
+
+    align-items: start;
+
     max-width: 76rem;
+
     margin: auto;
-    padding: 2rem var(--margem);
-    color: var(--marfim);
+
+    padding:
+      4rem
+      var(--margem)
+      2rem;
   }
-  .linha, .assinatura, nav, a {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+
+  /* ========================================
+     IDENTIDADE
+  ======================================== */
+
+  .marca {
+    display: grid;
+
+    justify-items: start;
+
+    gap: 0.5rem;
   }
-  .linha, nav { flex-wrap: wrap; }
-  .linha { justify-content: space-between; }
-  strong { display: block; font: 600 1.85rem var(--titulo); }
-  span { font-size: .8rem; }
+
+  strong {
+    font-family: var(--titulo);
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.85rem;
+  }
+
+  em,
+  footer a:hover {
+    color: var(--latao);
+  }
+
+  /* ========================================
+     NAVEGAÇÃO
+  ======================================== */
+
+  nav {
+    display: grid;
+
+    justify-items: start;
+  }
+
   a {
+    display: inline-flex;
+
+    align-items: center;
+
     min-height: 44px;
-    gap: .5rem;
+
     color: inherit;
+
     text-decoration: none;
   }
-  a:hover, a:focus-visible { color: var(--latao); text-decoration: underline; }
-  svg { width: 20px; height: 20px; stroke: var(--latao); stroke-width: 1.7; fill: none; }
+
+  /* ========================================
+     CRÉDITOS
+  ======================================== */
+
   .creditos {
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid #8d806a;
-    gap: .5rem;
+    grid-column: 1 / -1;
+
+    border-top: 1px solid #d9b98470;
+
+    padding-top: 1.4rem;
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    justify-content: space-between;
+
+    gap: 0.75rem;
+  }
+
+  /* ========================================
+     WHATSAPP FLUTUANTE
+  ======================================== */
+
+  #flutuante:not([hidden]) {
+    position: fixed;
+
+    z-index: 8;
+
+    right: 1rem;
+
+    bottom: calc(
+      1rem + env(safe-area-inset-bottom)
+    );
+
+    width: 50px;
+    height: 50px;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    color: var(--azul);
+
+    background: var(--latao);
+
+    box-shadow: 0 5px 24px #0004;
+  }
+
+  /* ========================================
+     RESPONSIVIDADE
+  ======================================== */
+
+  @media (max-width: 48rem) {
+    footer {
+      grid-template-columns: 1fr 1fr;
+
+      gap: 1rem;
+
+      padding-top: 2.5rem;
+    }
+
+    .marca {
+      grid-column: 1 / -1;
+
+      margin-bottom: 1rem;
+    }
+  }
+</style>
+
+<style is:global>
+  /* ========================================
+     TEXTURAS INSPIRADAS NO CETIM
+  ======================================== */
+
+  #galeria .carta,
+  #encomenda {
+    background-image: linear-gradient(
+      125deg,
+      #00000008,
+      transparent 28%,
+      #ffffff14 42%,
+      transparent 56%,
+      #0000000d
+    );
+  }
+
+  /* ========================================
+     ACESSIBILIDADE
+  ======================================== */
+
+  body :is(a, button, summary):focus-visible {
+    outline: 3px solid currentColor;
+
+    outline-offset: 4px;
+  }
+
+  /* ========================================
+     ANIMAÇÕES GLOBAIS
+  ======================================== */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .revelado {
+      animation: entradaCetim 0.65s ease-out;
+    }
+
+    @keyframes entradaCetim {
+      from {
+        opacity: 0.45;
+
+        translate: 0 15px;
+      }
+
+      to {
+        opacity: 1;
+
+        translate: 0 0;
+      }
+    }
+
+    /* MICROINTERAÇÕES */
+
+    body :is(a, button):not(.foto) {
+      transition:
+        translate 0.2s,
+        background-color 0.25s,
+        color 0.25s,
+        border-color 0.25s;
+    }
+
+    body :is(a, button):active {
+      translate: 0 2px;
+    }
+
+    /* DISPOSITIVOS COM MOUSE */
+
+    @media (hover: hover) {
+      #colecoes a:hover,
+      #flutuante:hover,
+      footer a:hover,
+      #galeria .pedido:hover {
+        translate: 0 -3px;
+      }
+    }
+  }
+
+  /* ========================================
+     REDUÇÃO DE MOVIMENTO
+  ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    body :is(a, button, img, span) {
+      transition: none !important;
+    }
+
+    body :is(a, button):hover {
+      translate: none !important;
+    }
   }
 </style>

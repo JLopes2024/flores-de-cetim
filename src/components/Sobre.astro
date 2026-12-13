@@ -1,5 +1,17 @@
-<section id="sobre" aria-labelledby="titulo-sobre">
-  <div class="intro">
+---
+// Altere para false quando receber
+// as respostas do responsável pelo ateliê.
+
+const mostrarPerguntas = true;
+---
+
+<section
+  id="sobre"
+  aria-labelledby="titulo-sobre"
+>
+  <!-- IDENTIDADE -->
+
+  <div>
     <img
       src="/monograma.svg"
       alt=""
@@ -8,131 +20,223 @@
     />
 
     <h2 id="titulo-sobre">
-      Quem faz as <em>flores?</em>
+      Da fita
+      <em>à flor</em>
     </h2>
 
-    <p>
-      Me responde essas 10 perguntas na nossa
-      conversa do <strong>WhatsApp</strong>.
-      Pode mandar por texto, do seu jeito.
-      Vou usar suas respostas para contar a história
-      do ateliê aqui no site.
-    </p>
-
-    
+    <span>
+      Vicente de Carvalho · Guarujá
+    </span>
   </div>
 
-  <ol>
-    <li>
-      Como você quer que seu nome apareça no site?
-    </li>
+  <!-- CONTEÚDO -->
 
-    <li>
-      Como surgiu a ideia de fazer flores de cetim?
-    </li>
+  <div>
+    <p>
+      Cada rosa começa com uma fita de cetim.
+      Dobra por dobra, as pétalas ganham forma
+      nas mãos de quem prepara o seu buquê.
+    </p>
 
-    <li>
-      Você lembra do primeiro buquê que fez?
-      Para quem foi?
-    </li>
+    <p>
+      Escolha as cores, pense em quem vai receber
+      as flores e, se quiser, escreva uma
+      dedicatória para acompanhar o presente.
+    </p>
 
-    <li>
-      Como você aprendeu a transformar a fita em pétalas?
-    </li>
+    <!-- PERGUNTAS TEMPORÁRIAS -->
 
-    <li>
-      Você trabalha sozinho ou alguém te ajuda?
-      Se tiver ajuda, quem faz o quê?
-    </li>
+    {
+      mostrarPerguntas && (
+        <details open>
+          <summary>
+            10 perguntas para o ateliê
+          </summary>
 
-    <li>
-      Qual detalhe de um buquê você mais gosta de fazer?
-    </li>
+          <p>
+            Me responde pelo WhatsApp,
+            por texto. Vou usar suas
+            respostas para contar a história
+            do ateliê aqui.
+          </p>
 
-    <li>
-      Teve alguma encomenda que marcou você?
-      O que aconteceu?
-    </li>
+          <ol>
+            <li>
+              Como você quer que seu nome apareça
+              no site?
+            </li>
 
-    <li>
-      O que a pessoa pode escolher para personalizar
-      o buquê?
-    </li>
+            <li>
+              Como surgiu a ideia de fazer flores
+              de cetim?
+            </li>
 
-    <li>
-      Com quantos dias de antecedência o cliente
-      precisa fazer o pedido?
-    </li>
+            <li>
+              Você lembra do primeiro buquê que fez?
+              Para quem foi?
+            </li>
 
-    <li>
-      Tem alguma foto ou vídeo seu fazendo as flores
-      que eu possa usar no site? Se tiver, me manda junto.
-    </li>
+            <li>
+              Como você aprendeu a transformar
+              a fita em pétalas?
+            </li>
 
-  </ol>
-        <p class="assinatura">Aqui vai uma assinatura com seu nome</p>
+            <li>
+              Você trabalha sozinho ou alguém
+              te ajuda? Se tiver ajuda,
+              quem faz o quê?
+            </li>
+
+            <li>
+              Qual detalhe de um buquê você
+              mais gosta de fazer?
+            </li>
+
+            <li>
+              Teve alguma encomenda que marcou
+              você? O que aconteceu?
+            </li>
+
+            <li>
+              O que a pessoa pode escolher
+              para personalizar o buquê?
+            </li>
+
+            <li>
+              Com quantos dias de antecedência
+              o cliente precisa fazer o pedido?
+            </li>
+
+            <li>
+              Tem alguma foto ou print seu fazendo
+              as flores que eu possa usar no site?
+              Se tiver, me manda junto.
+            </li>
+          </ol>
+
+          <p class="assinatura">
+            Sua assinatura vai aqui
+          </p>
+        </details>
+      )
+    }
+  </div>
 </section>
 
 <style>
+  /* ========================================
+     ESTRUTURA
+  ======================================== */
+
   section {
     display: grid;
+
     grid-template-columns: 2fr 3fr;
 
     gap: clamp(2rem, 6vw, 6rem);
-    padding: clamp(2.5rem, 6vw, 5rem) var(--margem);
 
-    background: var(--azul);
-    color: var(--marfim);
+    padding:
+      clamp(3rem, 7vw, 6rem)
+      var(--margem);
+
+    background: linear-gradient(
+      120deg,
+      #101c2b,
+      #1b3044 22%,
+      #101c2b 48%
+    );
   }
 
-  h2 {
-    margin: 1.5rem 0;
+  /* ========================================
+     TÍTULO
+  ======================================== */
 
+  h2 {
     font-family: var(--titulo);
-    font-size: clamp(3rem, 5vw, 5rem);
     font-weight: 500;
-    line-height: 1;
+    font-size: clamp(3.5rem, 7vw, 6rem);
+
+    line-height: 0.95;
+
+    margin: 1.4rem 0;
+  }
+
+  em {
+    display: block;
   }
 
   em,
-  strong,
-  li::marker {
+  span,
+  summary,
+  li::marker,
+  .assinatura {
     color: var(--latao);
   }
+
+  /* ========================================
+     CONTEÚDO
+  ======================================== */
 
   p,
   li {
-    line-height: 1.6;
+    line-height: 1.7;
   }
 
-  .assinatura {
-    margin: 1rem 0 0;
+  /* ========================================
+     PERGUNTAS
+  ======================================== */
+
+  details {
+    border-top: 1px solid #d9b98470;
+
+    margin-top: 2rem;
+  }
+
+  summary {
+    cursor: pointer;
+
+    padding: 1rem 0;
 
     font-family: var(--titulo);
-    font-size: 2rem;
-    font-style: italic;
-    font-weight: 500;
-
-    color: var(--latao);
+    font-weight: 600;
+    font-size: 1.6rem;
   }
 
   ol {
-    margin: 0;
+    list-style: decimal-leading-zero;
+
     padding-left: 2rem;
-    list-style-type: decimal-leading-zero;
   }
 
   li {
-    padding: 0.9rem 0 0.9rem 0.5rem;
+    padding: 0.8rem 0 0.8rem 0.5rem;
+
+    border-bottom: 1px solid #d9b98440;
   }
 
-  li + li {
-    border-top: 1px solid rgba(217, 185, 132, 0.25);
+  /* ========================================
+     ASSINATURA
+  ======================================== */
+
+  .assinatura {
+    font-family: var(--titulo);
+    font-size: 2.2rem;
+    font-style: italic;
+    font-weight: 500;
+
+    margin: 1rem 0 0;
+
+    text-align: right;
   }
 
-  @media (max-width: 768px) {
+  /* ========================================
+     RESPONSIVIDADE
+  ======================================== */
+
+  @media (max-width: 48rem) {
     section {
       grid-template-columns: 1fr;
+
       gap: 1rem;
     }
   }

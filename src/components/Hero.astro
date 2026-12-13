@@ -1,0 +1,540 @@
+---
+import {
+  buques,
+  moeda,
+  simulacao,
+} from "../data/catalogo";
+
+interface Props {
+  nome?: string;
+  imagem?: string;
+  descricaoImagem?: string;
+  preco?: number;
+}
+
+const numero = (n: number) =>
+  String(n).padStart(2, "0");
+---
+
+<section
+  id="colecoes"
+  aria-label="Coleções de cetim"
+>
+  <div aria-live="polite">
+    {
+      buques.map((b, i) => (
+        <div
+          class="cena"
+          hidden={i !== 0}
+        >
+          <div class="foto">
+            <img
+              src={b.imagem}
+              alt={b.alt}
+              loading={i ? "lazy" : "eager"}
+              fetchpriority={i ? "low" : "high"}
+            />
+          </div>
+
+          <div class="texto">
+            <small>
+              Cetim feito à mão
+              　/　
+              {numero(i + 1)} — {numero(buques.length)}
+            </small>
+
+            <h1>
+              Coleção
+              <em>{b.colecao}</em>
+            </h1>
+
+            <p>
+              {b.nome} · 12 rosas · {moeda(b.precos[12])}
+              {simulacao && " (simulação)"}
+            </p>
+
+            <a
+              href="#montar"
+              data-modelo={b.nome}
+            >
+              Personalizar buquê　↗
+            </a>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- CONTROLES -->
+
+  <div class="controles" hidden>
+    <div
+      class="opcoes"
+      role="group"
+      aria-label="Escolher coleção"
+    >
+      {
+        buques.map((b, i) => (
+          <button aria-pressed={i === 0}>
+            <span>{numero(i + 1)}</span>
+            {b.colecao}
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- COMPARTILHAMENTO -->
+
+    <button id="partilhar">
+      Compartilhar buquê ↗
+    </button>
+
+    <span role="status"></span>
+
+    <input
+      hidden
+      readonly
+      aria-label="Link para copiar"
+    />
+  </div>
+</section>
+
+<script>
+  const hero =
+    document.querySelector("#colecoes")!;
+
+  const cenas =
+    hero.querySelectorAll<HTMLElement>(".cena");
+
+  const botoes =
+    hero.querySelectorAll(".opcoes button");
+
+  const status =
+    hero.querySelector('[role="status"]')!;
+
+  const campo =
+    hero.querySelector("input")!;
+
+  const nomes = Array.from(
+    cenas,
+    (cena) =>
+      cena.querySelector("a")!.dataset.modelo!
+  );
+
+  let atual = 0;
+
+  // TROCA DE COLEÇÕES
+
+  function exibir(i: number) {
+    if (atual !== i) {
+      hero.classList.add("trocando");
+    }
+
+    atual = i;
+
+    cenas.forEach((cena, j) => {
+      cena.hidden = i !== j;
+
+      botoes[j].setAttribute(
+        "aria-pressed",
+        String(i === j)
+      );
+    });
+
+    status.textContent = "";
+
+    campo.hidden = true;
+  }
+
+  botoes.forEach((botao, i) => {
+    botao.addEventListener("click", () => {
+      exibir(i);
+    });
+  });
+
+  hero.querySelector<HTMLElement>(
+    ".controles"
+  )!.hidden = false;
+
+  // IDENTIFICAR BUQUÊ COMPARTILHADO
+
+  const url = new URL(location.href);
+
+  const indice = nomes.indexOf(
+    url.searchParams.get("buque") ?? ""
+  );
+
+  if (indice >= 0) {
+    exibir(indice);
+
+    const base =
+      document.querySelector<HTMLSelectElement>(
+        "#base"
+      );
+
+    if (base) {
+      base.value = nomes[indice];
+
+      base.dispatchEvent(
+        new Event("change")
+      );
+    }
+  }
+
+  // COMPARTILHAMENTO NATIVO
+
+  hero
+    .querySelector("#partilhar")!
+    .addEventListener("click", async () => {
+      const nome = nomes[atual];
+
+      const link = new URL(
+        location.pathname,
+        location.origin
+      );
+
+      link.searchParams.set("buque", nome);
+
+      campo.hidden = true;
+
+      status.textContent = "";
+
+      // COMPARTILHAMENTO DO DISPOSITIVO
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: nome + " · Flores de Cetim",
+            url: link.href,
+          });
+
+          return;
+        } catch (erro) {
+          if (
+            erro instanceof Error &&
+            erro.name === "AbortError"
+          ) {
+            return;
+          }
+        }
+      }
+
+      // COPIAR LINK AUTOMATICAMENTE
+
+      try {
+        await navigator.clipboard.writeText(
+          link.href
+        );
+
+        status.textContent = "Link copiado!";
+      } catch {
+        // ALTERNATIVA PARA NAVEGADORES
+        // QUE BLOQUEIAM A ÁREA DE TRANSFERÊNCIA
+
+        campo.value = link.href;
+
+        campo.hidden = false;
+
+        campo.select();
+
+        status.textContent =
+          "Copie o link selecionado.";
+      }
+    });
+</script>
+
+<style>
+  /* ========================================
+     HERO
+  ======================================== */
+
+  section {
+    position: relative;
+
+    isolation: isolate;
+
+    background: linear-gradient(
+      118deg,
+      #101c2b 12%,
+      #1b3044 32%,
+      #101c2b 55%
+    );
+  }
+
+  .cena:not([hidden]) {
+    display: grid;
+    align-items: center;
+  }
+
+  .foto,
+  .texto {
+    grid-area: 1 / 1;
+  }
+
+  /* ========================================
+     FOTOGRAFIA
+  ======================================== */
+
+  .foto {
+    width: 65%;
+
+    justify-self: end;
+
+    height: clamp(34rem, 48vw, 41rem);
+
+    overflow: hidden;
+
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      black 52%
+    );
+
+    z-index: -1;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transform: scale(1.13);
+    transform-origin: left center;
+  }
+
+  /* ========================================
+     TIPOGRAFIA
+  ======================================== */
+
+  .texto {
+    padding: 3rem var(--margem) 10rem;
+
+    text-shadow: 0 2px 12px #101c2b;
+  }
+
+  small,
+  span,
+  em {
+    color: var(--latao);
+  }
+
+  small {
+    font-size: 0.72rem;
+
+    letter-spacing: 0.12em;
+
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 1.4rem 0;
+
+    font-family: var(--titulo);
+    font-weight: 500;
+    font-size: clamp(4rem, 8vw, 7rem);
+
+    line-height: 0.93;
+  }
+
+  em {
+    display: block;
+  }
+
+  p {
+    margin: 1.5rem 0;
+  }
+
+  /* ========================================
+     BOTÃO PRINCIPAL
+  ======================================== */
+
+  a {
+    display: inline-block;
+
+    background: var(--marfim);
+    color: var(--azul);
+
+    padding: 1rem 1.3rem;
+
+    text-decoration: none;
+    text-shadow: none;
+
+    font-weight: 600;
+  }
+
+  a:hover {
+    background: var(--latao);
+  }
+
+  /* ========================================
+     CONTROLES
+  ======================================== */
+
+  .controles {
+    position: absolute;
+
+    bottom: 1rem;
+    left: var(--margem);
+
+    max-width: calc(
+      100% - 2 * var(--margem)
+    );
+  }
+
+  .opcoes {
+    display: flex;
+
+    gap: 2vw;
+
+    border-top: 1px solid #d9b98480;
+  }
+
+  button {
+    min-height: 44px;
+
+    cursor: pointer;
+
+    background: none;
+
+    border: 0;
+    border-bottom: 2px solid transparent;
+
+    padding: 0.5rem 0;
+
+    color: inherit;
+
+    font-family: var(--titulo);
+    font-size: 1.4rem;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  button:hover,
+  button[aria-pressed="true"] {
+    border-color: var(--latao);
+    color: var(--latao);
+  }
+
+  span,
+  #partilhar {
+    font-family: var(--texto);
+    font-size: 0.86rem;
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  [role="status"] {
+    margin-left: 0.5rem;
+  }
+
+  input {
+    width: 100%;
+
+    padding: 0.6rem;
+
+    font: inherit;
+  }
+
+  /* ========================================
+     RESPONSIVIDADE
+  ======================================== */
+
+  @media (max-width: 60rem) {
+    .foto,
+    .texto {
+      grid-area: auto;
+    }
+
+    .foto {
+      width: 100%;
+
+      height: clamp(15rem, 77vw, 25rem);
+
+      mask-image: linear-gradient(
+        black 58%,
+        transparent
+      );
+    }
+
+    .texto {
+      padding: 0 var(--margem);
+
+      margin-top: -2rem;
+    }
+
+    h1 {
+      font-size: clamp(3.3rem, 14vw, 5rem);
+
+      margin: 1rem 0;
+    }
+
+    p {
+      font-size: 0.9rem;
+
+      margin: 1rem 0;
+    }
+
+    .controles {
+      position: static;
+
+      margin: 1.4rem var(--margem) 0;
+
+      padding-bottom: 1rem;
+    }
+
+    .opcoes {
+      justify-content: space-between;
+    }
+
+    button {
+      font-size: clamp(1rem, 4.5vw, 1.4rem);
+    }
+
+    span {
+      display: block;
+    }
+  }
+
+  /* ========================================
+     TRANSIÇÕES CINEMATOGRÁFICAS
+  ======================================== */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .trocando .foto img {
+      animation: abrir 1.1s ease-out;
+    }
+
+    .trocando .texto {
+      animation: subir 0.65s ease-out;
+    }
+
+    @keyframes abrir {
+      from {
+        opacity: 0.3;
+
+        transform: scale(1.24);
+      }
+
+      to {
+        opacity: 1;
+
+        transform: scale(1.13);
+      }
+    }
+
+    @keyframes subir {
+      from {
+        opacity: 0.3;
+
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+
+        transform: translateY(0);
+      }
+    }
+  }
+</style>

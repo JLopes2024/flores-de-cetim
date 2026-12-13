@@ -1,201 +1,747 @@
 ---
-import BuqueCard from "./BuqueCard.astro";
+import Montar from "./Montar.astro";
+
+import {
+  buques,
+  sentimentos,
+  moeda,
+  simulacao,
+} from "../data/catalogo";
+
+import { whatsappAtelie } from "../data/atelie";
+
+const tel = whatsappAtelie.replace(/\D/g, "");
 ---
 
-<section id="galeria" aria-labelledby="titulo-galeria">
-  <h2 id="titulo-galeria">Os <em>buquês</em></h2>
+<section
+  id="galeria"
+  aria-labelledby="titulo-galeria"
+>
+  <h2 id="titulo-galeria">
+    O que você deseja <em>transmitir?</em>
+  </h2>
 
-  <div class="grade">
-    <BuqueCard
-      nome="Bordô com folhagens"
-      imagem="/imagens/bordo-com-folhagens.png"
-      descricaoImagem="Rosas bordô de cetim entre folhagens verdes em embalagem vinho."
-    />
-    <BuqueCard
-      nome="Rosa e turquesa"
-      imagem="/imagens/rosa-e-turquesa.png"
-      descricaoImagem="Rosas de cetim pink e turquesa em embalagem preta."
-    />
+  <!-- FILTROS -->
+
+  <div
+    class="filtros"
+    role="group"
+    aria-label="Escolha um sentimento"
+    hidden
+  >
+    {
+      sentimentos.map((s) => (
+        <button
+          aria-pressed={s.nome === "Admiração"}
+        >
+          {s.nome}
+        </button>
+      ))
+    }
   </div>
+
+  <!-- PRODUTOS -->
+
+  <div aria-live="polite">
+    {
+      sentimentos.map((s) => {
+        const b = buques.find(
+          (item) => item.nome === s.buque
+        )!;
+
+        return (
+          <article hidden={s.nome !== "Admiração"}>
+            <a
+              class="foto"
+              href={b.imagem}
+              aria-label={"Ampliar foto de " + b.nome}
+            >
+              <img
+                src={b.imagem}
+                alt={b.alt}
+                loading="lazy"
+              />
+
+              <span aria-hidden="true">⤢</span>
+            </a>
+
+            <div class="carta">
+              <img
+                src="/monograma.svg"
+                alt=""
+                width="48"
+                height="49"
+              />
+
+              <h3>{b.nome}</h3>
+
+              <div class="rodape">
+                <span>
+                  12 rosas · {moeda(b.precos[12])}
+                  {simulacao && " (simulação)"}
+                </span>
+              </div>
+
+              <blockquote>
+                “{s.frase}”
+              </blockquote>
+
+              {tel && (
+                <a
+                  class="pedido"
+                  href={
+                    "https://wa.me/" +
+                    tel +
+                    "?text=" +
+                    encodeURIComponent(
+                      "Olá! Gostaria de consultar o valor e a disponibilidade do buquê " +
+                        b.nome +
+                        " com 12 rosas para expressar " +
+                        s.nome.toLowerCase() +
+                        "."
+                    )
+                  }
+                >
+                  Quero este buquê ↗
+                </a>
+              )}
+
+              <a
+                class="editar"
+                href="#montar"
+                data-modelo={b.nome}
+                data-frase={s.frase}
+              >
+                Personalizar com cartão ↓
+              </a>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- MODAL DAS IMAGENS -->
 
   <dialog aria-labelledby="modelo">
     <div class="barra">
       <span id="contador"></span>
+
       <form method="dialog">
-        <button aria-label="Fechar foto" autofocus>×</button>
+        <button
+          aria-label="Fechar foto"
+          autofocus
+        >
+          ×
+        </button>
       </form>
     </div>
 
     <div class="visor">
       <img alt="" />
-      <button id="anterior" aria-label="Foto anterior">←</button>
-      <button id="proxima" aria-label="Próxima foto">→</button>
+
+      <button
+        id="anterior"
+        aria-label="Foto anterior"
+      >
+        ←
+      </button>
+
+      <button
+        id="proxima"
+        aria-label="Próxima foto"
+      >
+        →
+      </button>
     </div>
 
     <div class="legenda">
-      <div aria-live="polite" aria-atomic="true">
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <h3 id="modelo"></h3>
         <span id="valor"></span>
       </div>
+
       <a hidden>Quero este buquê</a>
     </div>
   </dialog>
 </section>
 
+<!-- CONFIGURADOR -->
+
+<Montar />
+
 <script>
-  const galeria = document.querySelector<HTMLElement>("#galeria")!;
-  const fotos = [...galeria.querySelectorAll<HTMLAnchorElement>(".foto")];
+  const galeria =
+    document.querySelector<HTMLElement>("#galeria")!;
+
+  const filtros =
+    galeria.querySelector<HTMLElement>(".filtros")!;
+
+  const botoes = filtros.querySelectorAll("button");
+
+  const cartas = galeria.querySelectorAll("article");
+
+  // FILTROS DE SENTIMENTOS
+
+  botoes.forEach((botao, i) => {
+    botao.addEventListener("click", () => {
+      cartas.forEach((carta, j) => {
+        carta.hidden = i !== j;
+
+        botoes[j].setAttribute(
+          "aria-pressed",
+          String(i === j)
+        );
+      });
+    });
+  });
+
+  filtros.hidden = false;
+
+  // GALERIA DE FOTOGRAFIAS
+
+  const links = [
+    ...galeria.querySelectorAll<HTMLAnchorElement>(
+      ".foto"
+    ),
+  ];
+
+  const fotos = links.filter(
+    (link, i) =>
+      links.findIndex(
+        (item) => item.href === link.href
+      ) === i
+  );
+
   const modal = galeria.querySelector("dialog")!;
+
   const imagem = modal.querySelector("img")!;
+
   const pedido = modal.querySelector("a")!;
+
   let atual = 0;
 
   function mostrar(indice: number) {
-    atual = (indice + fotos.length) % fotos.length;
+    atual =
+      (indice + fotos.length) % fotos.length;
+
     const foto = fotos[atual];
+
     const cartao = foto.closest("article")!;
-    const link = cartao.querySelector<HTMLAnchorElement>(".pedido");
+
+    const link =
+      cartao.querySelector<HTMLAnchorElement>(
+        ".pedido"
+      );
 
     imagem.src = foto.href;
-    imagem.alt = foto.querySelector("img")!.alt;
-    modal.querySelector("#modelo")!.textContent = cartao.querySelector("h3")!.textContent;
-    modal.querySelector("#valor")!.textContent = cartao.querySelector(".rodape span")!.textContent;
-    modal.querySelector("#contador")!.textContent = `${atual + 1} de ${fotos.length}`;
+
+    imagem.alt =
+      foto.querySelector("img")!.alt;
+
+    modal.querySelector("#modelo")!.textContent =
+      cartao.querySelector("h3")!.textContent;
+
+    modal.querySelector("#valor")!.textContent =
+      cartao.querySelector(
+        ".rodape span"
+      )!.textContent;
+
+    modal.querySelector("#contador")!.textContent =
+      `${atual + 1} de ${fotos.length}`;
 
     pedido.hidden = !link;
-    if (link) pedido.href = link.href;
-    else pedido.removeAttribute("href");
+
+    if (link) {
+      pedido.href = link.href;
+    } else {
+      pedido.removeAttribute("href");
+    }
   }
 
-  fotos.forEach((foto, indice) => {
+  // ABERTURA DO MODAL
+
+  links.forEach((foto) => {
+    const indice = fotos.findIndex(
+      (item) => item.href === foto.href
+    );
+
     foto.setAttribute("aria-haspopup", "dialog");
-    foto.addEventListener("click", evento => {
-      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+
+    foto.addEventListener("click", (evento) => {
+      if (
+        evento.ctrlKey ||
+        evento.metaKey ||
+        evento.shiftKey ||
+        evento.altKey
+      ) {
+        return;
+      }
+
       evento.preventDefault();
+
       mostrar(indice);
+
+      const pedidoAtual =
+        foto.closest("article")
+          ?.querySelector<HTMLAnchorElement>(
+            ".pedido"
+          );
+
+      if (pedidoAtual) {
+        pedido.href = pedidoAtual.href;
+      }
+
       modal.showModal();
     });
   });
 
-  modal.querySelector("#anterior")!.addEventListener("click", () => mostrar(atual - 1));
-  modal.querySelector("#proxima")!.addEventListener("click", () => mostrar(atual + 1));
+  // CONTROLES
 
-  modal.addEventListener("keydown", evento => {
-    if (evento.key === "ArrowLeft") mostrar(atual - 1);
-    if (evento.key === "ArrowRight") mostrar(atual + 1);
-  });
+  modal
+    .querySelector("#anterior")!
+    .addEventListener("click", () => {
+      mostrar(atual - 1);
+    });
 
-  modal.addEventListener("click", evento => {
-    if (evento.target === modal) modal.close();
-  });
+  modal
+    .querySelector("#proxima")!
+    .addEventListener("click", () => {
+      mostrar(atual + 1);
+    });
 
-  let inicio: Touch | undefined;
-  imagem.addEventListener("touchstart", evento => {
-    inicio = evento.touches.length === 1 ? evento.touches[0] : undefined;
-  });
-  imagem.addEventListener("touchend", evento => {
-    if (!inicio) return;
-    const fim = evento.changedTouches[0];
-    const dx = fim.clientX - inicio.clientX;
-    const dy = fim.clientY - inicio.clientY;
-    inicio = undefined;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-      mostrar(atual + (dx < 0 ? 1 : -1));
+  // NAVEGAÇÃO POR TECLADO
+
+  modal.addEventListener("keydown", (evento) => {
+    if (evento.key === "ArrowLeft") {
+      mostrar(atual - 1);
+    }
+
+    if (evento.key === "ArrowRight") {
+      mostrar(atual + 1);
     }
   });
 
-  if ("IntersectionObserver" in window) {
-    const observador = new IntersectionObserver(entradas => {
-      for (const entrada of entradas) {
-        if (!entrada.isIntersecting) continue;
-        entrada.target.classList.add("entrar");
-        observador.unobserve(entrada.target);
+  // FECHAR AO CLICAR FORA
+
+  modal.addEventListener("click", (evento) => {
+    if (evento.target === modal) {
+      modal.close();
+    }
+  });
+
+  // GESTOS NO CELULAR
+
+  let inicio: Touch | undefined;
+
+  imagem.addEventListener(
+    "touchstart",
+    (evento) => {
+      inicio =
+        evento.touches.length === 1
+          ? evento.touches[0]
+          : undefined;
+    }
+  );
+
+  imagem.addEventListener(
+    "touchend",
+    (evento) => {
+      if (!inicio) return;
+
+      const fim = evento.changedTouches[0];
+
+      const dx = fim.clientX - inicio.clientX;
+
+      const dy = fim.clientY - inicio.clientY;
+
+      inicio = undefined;
+
+      if (
+        Math.abs(dx) > 45 &&
+        Math.abs(dx) > Math.abs(dy)
+      ) {
+        mostrar(atual + (dx < 0 ? 1 : -1));
       }
-    });
-    galeria.querySelectorAll("article").forEach(item => observador.observe(item));
-  }
+    }
+  );
 </script>
 
 <style>
+  /* GALERIA */
+
   section {
     background: var(--marfim);
     color: var(--azul);
-    padding: clamp(2rem, 5vw, 4rem) var(--margem);
+
+    padding:
+      clamp(2rem, 5vw, 4rem)
+      var(--margem);
   }
 
-  h2 { margin: 0; font: 500 clamp(2.5rem, 5vw, 4rem)/1.05 var(--titulo); }
-  em { color: var(--bordo); }
+  h2 {
+    margin: 0;
 
-  .grade {
+    font-family: var(--titulo);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 500;
+    line-height: 1.05;
+
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  em {
+    color: var(--bordo);
+  }
+
+  /* FILTROS */
+
+  .filtros:not([hidden]) {
+    display: flex;
+
+    flex-wrap: wrap;
+    justify-content: center;
+
+    gap: 0.55rem;
+
+    margin: 1.7rem 0 2.3rem;
+  }
+
+  .filtros button {
+    background: none;
+    color: var(--azul);
+
+    border: 1px solid #987956;
+    border-radius: 3rem;
+
+    font: inherit;
+
+    padding:
+      0.55rem
+      clamp(0.8rem, 2vw, 1.6rem);
+
+    min-height: 44px;
+
+    cursor: pointer;
+
+    transition:
+      background 250ms ease,
+      color 250ms ease;
+  }
+
+  .filtros button:hover,
+  .filtros button[aria-pressed="true"],
+  .pedido {
+    background: var(--bordo);
+    color: white;
+  }
+
+  /* PRODUTO */
+
+  article:not([hidden]) {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2rem, 4vw, 3rem);
-    margin-top: 2rem;
+
+    grid-template-columns: 1fr 1fr;
+
+    background: #f5e6d9;
   }
 
-  :global(html:has(#galeria dialog[open])) { overflow: hidden; }
+  .foto {
+    position: relative;
+
+    overflow: hidden;
+    min-height: 20rem;
+  }
+
+  .foto img {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transform: scale(1.13);
+    transform-origin: left center;
+
+    transition: transform 600ms ease;
+  }
+
+  .foto:hover img {
+    transform: scale(1.19);
+  }
+
+  .foto span {
+    position: absolute;
+
+    right: 1rem;
+    bottom: 1rem;
+
+    padding: 0.45rem 0.8rem;
+
+    font-size: 1.5rem;
+
+    background: var(--azul);
+    color: white;
+  }
+
+  /* CARTA */
+
+  .carta {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+
+    text-align: center;
+
+    padding:
+      clamp(1rem, 3vw, 3rem)
+      1rem;
+
+    margin: 1rem;
+
+    border: 3px double #b99971;
+  }
+
+  .carta img {
+    filter: brightness(0.62);
+  }
+
+  .carta h3 {
+    font-size: clamp(3rem, 6vw, 5rem);
+  }
+
+  .rodape {
+    font-weight: 500;
+  }
+
+  blockquote {
+    font-family: var(--titulo);
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 500;
+    font-style: italic;
+    line-height: 1.1;
+
+    color: var(--bordo);
+
+    margin: 1.6rem auto;
+
+    max-width: 18ch;
+  }
+
+  .pedido,
+  .editar {
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+  }
+
+  .pedido {
+    text-decoration: none;
+
+    transition: background 250ms ease;
+  }
+
+  .pedido:hover {
+    background: var(--azul);
+  }
+
+  .editar {
+    color: var(--azul);
+
+    font-size: 0.9rem;
+
+    text-underline-offset: 4px;
+  }
+
+  #galeria :is(article, .filtros) :focus-visible {
+    outline: 3px solid var(--azul);
+    outline-offset: 3px;
+  }
+
+  /* MODAL */
+
+  :global(html:has(#galeria dialog[open])) {
+    overflow: hidden;
+  }
 
   dialog {
     width: min(94vw, 50rem);
+
     max-width: none;
     max-height: 94dvh;
+
     padding: 0;
     border: 0;
+
     background: var(--azul);
     color: var(--marfim);
   }
 
-  dialog::backdrop { background: rgb(5 10 18 / 88%); }
-  .barra, .legenda {
+  dialog::backdrop {
+    background: rgb(5 10 18 / 88%);
+  }
+
+  .barra,
+  .legenda {
     display: flex;
+
     justify-content: space-between;
     align-items: center;
-    padding: .5rem 1rem;
+
+    padding: 0.5rem 1rem;
+
     gap: 1rem;
   }
 
-  .barra { color: var(--latao); }
-  .visor { position: relative; }
-  img {
+  .barra {
+    color: var(--latao);
+  }
+
+  .visor {
+    position: relative;
+  }
+
+  .visor img {
     display: block;
+
     width: 100%;
     height: min(61dvh, 40rem);
+
     object-fit: contain;
+
     touch-action: pan-y pinch-zoom;
   }
 
-  button {
+  dialog button {
     background: var(--azul);
     color: var(--marfim);
+
     cursor: pointer;
+
     width: 44px;
     height: 44px;
+
     border: 1px solid var(--latao);
     border-radius: 50%;
+
     font-size: 1.35rem;
   }
 
-  .visor button { position: absolute; top: 50%; transform: translateY(-50%); }
-  #anterior { left: .5rem; }
-  #proxima { right: .5rem; }
-  .legenda { padding: 1.25rem; }
-  h3 { margin: 0 0 .25rem; font: 500 1.8rem/1.1 var(--titulo); }
+  .visor button {
+    position: absolute;
+
+    top: 50%;
+
+    transform: translateY(-50%);
+  }
+
+  #anterior {
+    left: 0.5rem;
+  }
+
+  #proxima {
+    right: 0.5rem;
+  }
+
+  .legenda {
+    padding: 1.25rem;
+  }
+
+  h3 {
+    margin: 0 0 0.25rem;
+
+    font-family: var(--titulo);
+    font-size: 1.8rem;
+    font-weight: 500;
+    line-height: 1.1;
+  }
 
   .legenda a {
     background: var(--marfim);
     color: var(--azul);
-    padding: .85rem 1rem;
+
+    padding: 0.85rem 1rem;
+
     text-align: center;
     font-weight: 600;
     text-decoration: none;
   }
 
-  button:hover, .legenda a:hover { background: var(--latao); color: var(--azul); }
-  :focus-visible { outline: 2px solid var(--latao); outline-offset: 3px; }
+  dialog button:hover,
+  .legenda a:hover {
+    background: var(--latao);
+    color: var(--azul);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--latao);
+    outline-offset: 3px;
+  }
+
+  /* RESPONSIVIDADE */
 
   @media (max-width: 48rem) {
-    .grade { grid-template-columns: 1fr; }
-    .legenda { flex-direction: column; align-items: stretch; }
-    img { height: min(105vw, 94dvh - 15rem); min-height: 10rem; }
+    article:not([hidden]) {
+      grid-template-columns: 1fr;
+    }
+
+    .foto {
+      min-height: clamp(15rem, 75vw, 24rem);
+    }
+
+    .carta {
+      margin: 0.6rem;
+      padding: 1rem 0.35rem;
+    }
+
+    .filtros button {
+      font-size: 0.88rem;
+    }
+
+    .legenda {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .visor img {
+      height: min(105vw, 94dvh - 15rem);
+      min-height: 10rem;
+    }
+  }
+
+  /* ANIMAÇÕES */
+
+  @media (prefers-reduced-motion: no-preference) {
+    article:not([hidden]) {
+      animation: aparecer 0.4s ease;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foto img,
+    .pedido,
+    .filtros button {
+      transition: none;
+    }
+
+    .foto:hover img {
+      transform: scale(1.13);
+    }
   }
 </style>

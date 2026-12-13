@@ -1,0 +1,139 @@
+<section id="sobre" aria-labelledby="titulo-sobre">
+  <div class="intro">
+    <img
+      src="/monograma.svg"
+      alt=""
+      width="64"
+      height="65"
+    />
+
+    <h2 id="titulo-sobre">
+      Quem faz as <em>flores?</em>
+    </h2>
+
+    <p>
+      Me responde essas 10 perguntas na nossa
+      conversa do <strong>WhatsApp</strong>.
+      Pode mandar por texto, do seu jeito.
+      Vou usar suas respostas para contar a história
+      do ateliê aqui no site.
+    </p>
+
+    
+  </div>
+
+  <ol>
+    <li>
+      Como você quer que seu nome apareça no site?
+    </li>
+
+    <li>
+      Como surgiu a ideia de fazer flores de cetim?
+    </li>
+
+    <li>
+      Você lembra do primeiro buquê que fez?
+      Para quem foi?
+    </li>
+
+    <li>
+      Como você aprendeu a transformar a fita em pétalas?
+    </li>
+
+    <li>
+      Você trabalha sozinho ou alguém te ajuda?
+      Se tiver ajuda, quem faz o quê?
+    </li>
+
+    <li>
+      Qual detalhe de um buquê você mais gosta de fazer?
+    </li>
+
+    <li>
+      Teve alguma encomenda que marcou você?
+      O que aconteceu?
+    </li>
+
+    <li>
+      O que a pessoa pode escolher para personalizar
+      o buquê?
+    </li>
+
+    <li>
+      Com quantos dias de antecedência o cliente
+      precisa fazer o pedido?
+    </li>
+
+    <li>
+      Tem alguma foto ou vídeo seu fazendo as flores
+      que eu possa usar no site? Se tiver, me manda junto.
+    </li>
+
+  </ol>
+        <p class="assinatura">Aqui vai uma assinatura com seu nome</p>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+
+    gap: clamp(2rem, 6vw, 6rem);
+    padding: clamp(2.5rem, 6vw, 5rem) var(--margem);
+
+    background: var(--azul);
+    color: var(--marfim);
+  }
+
+  h2 {
+    margin: 1.5rem 0;
+
+    font-family: var(--titulo);
+    font-size: clamp(3rem, 5vw, 5rem);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  em,
+  strong,
+  li::marker {
+    color: var(--latao);
+  }
+
+  p,
+  li {
+    line-height: 1.6;
+  }
+
+  .assinatura {
+    margin: 1rem 0 0;
+
+    font-family: var(--titulo);
+    font-size: 2rem;
+    font-style: italic;
+    font-weight: 500;
+
+    color: var(--latao);
+  }
+
+  ol {
+    margin: 0;
+    padding-left: 2rem;
+    list-style-type: decimal-leading-zero;
+  }
+
+  li {
+    padding: 0.9rem 0 0.9rem 0.5rem;
+  }
+
+  li + li {
+    border-top: 1px solid rgba(217, 185, 132, 0.25);
+  }
+
+  @media (max-width: 768px) {
+    section {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+</style>

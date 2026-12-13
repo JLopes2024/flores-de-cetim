@@ -6,206 +6,110 @@ interface Props {
   imagem: string;
   descricaoImagem: string;
   preco?: number;
-  destaque?: boolean;
-  trechoItalico?: string;
 }
 
-const {
-  nome,
-  imagem,
-  descricaoImagem,
-  preco,
-  destaque = false,
-  trechoItalico = "",
-} = Astro.props;
-
-const finalItalico = nome.endsWith(trechoItalico)
-  ? trechoItalico
-  : "";
-
-const inicioTitulo = nome
-  .slice(0, nome.length - finalItalico.length)
-  .trimEnd();
-
-const valor =
-  preco === undefined
-    ? "Sob consulta"
-    : preco.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-      });
-
+const { nome, imagem, descricaoImagem, preco } = Astro.props;
 const telefone = whatsappAtelie.replace(/\D/g, "");
-
-const mensagem =
-  `Olá! Vi o buquê ${nome} no site e gostaria de saber a disponibilidade.`;
-
-const linkWhatsApp =
-  `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
+const mensagem = `Olá! Vi o buquê ${nome} no site e gostaria de saber a disponibilidade.`;
+const valor = preco === undefined
+  ? "Sob consulta"
+  : preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 ---
 
-<article class:list={["buque", { destaque }]}>
-  <img
-    src={imagem}
-    alt={descricaoImagem}
-    loading={destaque ? "eager" : "lazy"}
-  />
+<article>
+  <a class="foto" href={imagem} aria-label={`Ampliar foto de ${nome}`}>
+    <img src={imagem} alt={descricaoImagem} loading="lazy" />
+    <span aria-hidden="true">⤢</span>
+  </a>
 
-  <div class="detalhes">
-    {destaque ? (
-      <div>
-        <p class="categoria">
-          Buquê de cetim feito à mão
-        </p>
-
-        <h1>
-          {inicioTitulo}
-          {finalItalico && (
-            <em>{finalItalico}</em>
-          )}
-        </h1>
-      </div>
-    ) : (
-      <h3>{nome}</h3>
-    )}
-
-    <p class="preco">{valor}</p>
-
+  <h3>{nome}</h3>
+  <div class="rodape">
+    <span>{valor}</span>
     {telefone && (
-      <a
-        class="botao"
-        href={linkWhatsApp}
-        aria-label={`Pedir o buquê ${nome} pelo WhatsApp`}
-      >
+      <a class="pedido" href={`https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`}
+         aria-label={`Quero este buquê pelo WhatsApp: ${nome}`}>
         Quero este buquê
-        <span aria-hidden="true">↗</span>
       </a>
     )}
   </div>
 </article>
 
 <style>
-  /* IMAGENS */
+  .foto {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: var(--azul);
+  }
 
-  .buque img {
+  img {
     display: block;
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
   }
 
-  .detalhes {
-    padding-block: 1.25rem;
-  }
+  /* Recorte da seta do Instagram na miniatura provisória. */
+  img[src$="bordo-com-folhagens.png"] { scale: 1.19; }
 
-  /* TIPOGRAFIA */
-
-  h1,
-  h3 {
-    margin: 0;
-    font-family: var(--titulo);
-    font-weight: 500;
-  }
-
-  h1 {
-    font-size: clamp(3.75rem, 7.6vw, 7rem);
-    line-height: 0.98;
-    letter-spacing: -0.025em;
-  }
-
-  h1 em {
-    display: block;
-  }
-
-  h3 {
-    font-size: clamp(1.8rem, 3vw, 2.5rem);
-  }
-
-  .categoria {
-    margin: 0 0 1rem;
-
-    color: var(--latao);
-
-    font-size: 0.875rem;
-    letter-spacing: 0.06em;
-    font-weight: 500;
-  }
-
-  .preco {
-    margin: 0.9rem 0 1.1rem;
-  }
-
-  /* BOTÕES */
-
-  .botao {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 0.85rem;
-    min-height: 44px;
-    padding: 0.8rem 1.15rem;
-
-    background: var(--azul);
-    color: var(--marfim);
-
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .botao:hover {
-    background: var(--bordo);
-  }
-
-  .botao:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -5px;
-  }
-
-  /* HERO */
-
-  .destaque {
+  .foto span {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
     display: grid;
-    align-items: center;
-
-    background: var(--azul);
-    color: var(--marfim);
-  }
-
-  .destaque .detalhes {
-    padding: clamp(2rem, 5vw, 4.5rem) var(--margem);
-  }
-
-  .destaque img {
-    height: clamp(20rem, 65vw, 34rem);
-    aspect-ratio: auto;
-    object-position: center;
-  }
-
-  .destaque .botao {
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
     background: var(--marfim);
     color: var(--azul);
+    font: 1.6rem/1 system-ui;
   }
 
-  .destaque .botao:hover {
-    background: var(--latao);
+  h3 {
+    margin: 1.2rem 0 .75rem;
+    font: 500 clamp(1.9rem, 3vw, 2.6rem)/1.1 var(--titulo);
   }
 
-  /* RESPONSIVIDADE */
+  .rodape {
+    border-top: 1px solid var(--latao);
+    padding-top: .75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
 
-  @media (min-width: 44rem) {
-    .destaque {
-      grid-template-columns: 0.85fr 1.15fr;
-    }
+  .pedido {
+    padding: .85rem 1rem;
+    background: var(--azul);
+    color: var(--marfim);
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+  }
 
-    .destaque img {
-      grid-column: 2;
-      grid-row: 1;
-    }
+  .pedido:hover { background: var(--bordo); }
+  a:focus-visible { outline: 3px solid var(--bordo); outline-offset: 4px; }
 
-    .destaque .detalhes {
-      grid-column: 1;
-      grid-row: 1;
-    }
+  @media (max-width: 30rem) {
+    .pedido { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    img { transition: transform .55s ease; }
+    .pedido { transition: background .25s; }
+    .foto:focus-visible img { transform: scale(1.05); }
+    article.entrar { animation: entrada .55s ease-out; }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .foto:hover img { transform: scale(1.05); }
+  }
+
+  @keyframes entrada {
+    from { opacity: .35; transform: translateY(16px); }
   }
 </style>

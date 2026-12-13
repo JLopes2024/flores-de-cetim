@@ -1,0 +1,75 @@
+---
+import { whatsappAtelie } from "../data/atelie";
+
+const telefone = whatsappAtelie.replace(/\D/g, "");
+const ano = new Date().getFullYear();
+---
+
+<footer>
+  <div class="linha">
+    <div class="assinatura">
+      <img src="/monograma.svg" alt="" width="48" height="49" />
+      <div>
+        <strong>Flores de Cetim</strong>
+        <span>Vicente de Carvalho · Guarujá, SP</span>
+      </div>
+    </div>
+
+    <nav aria-label="Contato e navegação do rodapé">
+      <a href="https://www.instagram.com/floresdecetim08/">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4.2"/>
+          <circle cx="17.4" cy="6.6" r=".6"/>
+        </svg>
+        Instagram
+      </a>
+      {telefone && (
+        <a href={`https://wa.me/${telefone}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 17a10 10 0 1 1 3.4 3.4L2 22z"/>
+            <path d="M8 7c-3 2 5 11 8 9l1-2-3-1-1 1-3-3 1-1-1-3z"/>
+          </svg>
+          WhatsApp
+        </a>
+      )}
+      <a href="#inicio">Voltar ao topo ↑</a>
+    </nav>
+  </div>
+  <div class="linha creditos">
+    <span>© {ano} Flores de Cetim</span>
+    <span>Desenvolvido por Jefferson Lopes</span>
+  </div>
+</footer>
+
+<style>
+  footer {
+    max-width: 76rem;
+    margin: auto;
+    padding: 2rem var(--margem);
+    color: var(--marfim);
+  }
+  .linha, .assinatura, nav, a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .linha, nav { flex-wrap: wrap; }
+  .linha { justify-content: space-between; }
+  strong { display: block; font: 600 1.85rem var(--titulo); }
+  span { font-size: .8rem; }
+  a {
+    min-height: 44px;
+    gap: .5rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  a:hover, a:focus-visible { color: var(--latao); text-decoration: underline; }
+  svg { width: 20px; height: 20px; stroke: var(--latao); stroke-width: 1.7; fill: none; }
+  .creditos {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #8d806a;
+    gap: .5rem;
+  }
+</style>

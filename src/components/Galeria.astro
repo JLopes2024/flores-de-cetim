@@ -1,0 +1,201 @@
+---
+import BuqueCard from "./BuqueCard.astro";
+---
+
+<section id="galeria" aria-labelledby="titulo-galeria">
+  <h2 id="titulo-galeria">Os <em>buquês</em></h2>
+
+  <div class="grade">
+    <BuqueCard
+      nome="Bordô com folhagens"
+      imagem="/imagens/bordo-com-folhagens.png"
+      descricaoImagem="Rosas bordô de cetim entre folhagens verdes em embalagem vinho."
+    />
+    <BuqueCard
+      nome="Rosa e turquesa"
+      imagem="/imagens/rosa-e-turquesa.png"
+      descricaoImagem="Rosas de cetim pink e turquesa em embalagem preta."
+    />
+  </div>
+
+  <dialog aria-labelledby="modelo">
+    <div class="barra">
+      <span id="contador"></span>
+      <form method="dialog">
+        <button aria-label="Fechar foto" autofocus>×</button>
+      </form>
+    </div>
+
+    <div class="visor">
+      <img alt="" />
+      <button id="anterior" aria-label="Foto anterior">←</button>
+      <button id="proxima" aria-label="Próxima foto">→</button>
+    </div>
+
+    <div class="legenda">
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="modelo"></h3>
+        <span id="valor"></span>
+      </div>
+      <a hidden>Quero este buquê</a>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const galeria = document.querySelector<HTMLElement>("#galeria")!;
+  const fotos = [...galeria.querySelectorAll<HTMLAnchorElement>(".foto")];
+  const modal = galeria.querySelector("dialog")!;
+  const imagem = modal.querySelector("img")!;
+  const pedido = modal.querySelector("a")!;
+  let atual = 0;
+
+  function mostrar(indice: number) {
+    atual = (indice + fotos.length) % fotos.length;
+    const foto = fotos[atual];
+    const cartao = foto.closest("article")!;
+    const link = cartao.querySelector<HTMLAnchorElement>(".pedido");
+
+    imagem.src = foto.href;
+    imagem.alt = foto.querySelector("img")!.alt;
+    modal.querySelector("#modelo")!.textContent = cartao.querySelector("h3")!.textContent;
+    modal.querySelector("#valor")!.textContent = cartao.querySelector(".rodape span")!.textContent;
+    modal.querySelector("#contador")!.textContent = `${atual + 1} de ${fotos.length}`;
+
+    pedido.hidden = !link;
+    if (link) pedido.href = link.href;
+    else pedido.removeAttribute("href");
+  }
+
+  fotos.forEach((foto, indice) => {
+    foto.setAttribute("aria-haspopup", "dialog");
+    foto.addEventListener("click", evento => {
+      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+      evento.preventDefault();
+      mostrar(indice);
+      modal.showModal();
+    });
+  });
+
+  modal.querySelector("#anterior")!.addEventListener("click", () => mostrar(atual - 1));
+  modal.querySelector("#proxima")!.addEventListener("click", () => mostrar(atual + 1));
+
+  modal.addEventListener("keydown", evento => {
+    if (evento.key === "ArrowLeft") mostrar(atual - 1);
+    if (evento.key === "ArrowRight") mostrar(atual + 1);
+  });
+
+  modal.addEventListener("click", evento => {
+    if (evento.target === modal) modal.close();
+  });
+
+  let inicio: Touch | undefined;
+  imagem.addEventListener("touchstart", evento => {
+    inicio = evento.touches.length === 1 ? evento.touches[0] : undefined;
+  });
+  imagem.addEventListener("touchend", evento => {
+    if (!inicio) return;
+    const fim = evento.changedTouches[0];
+    const dx = fim.clientX - inicio.clientX;
+    const dy = fim.clientY - inicio.clientY;
+    inicio = undefined;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      mostrar(atual + (dx < 0 ? 1 : -1));
+    }
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observador = new IntersectionObserver(entradas => {
+      for (const entrada of entradas) {
+        if (!entrada.isIntersecting) continue;
+        entrada.target.classList.add("entrar");
+        observador.unobserve(entrada.target);
+      }
+    });
+    galeria.querySelectorAll("article").forEach(item => observador.observe(item));
+  }
+</script>
+
+<style>
+  section {
+    background: var(--marfim);
+    color: var(--azul);
+    padding: clamp(2rem, 5vw, 4rem) var(--margem);
+  }
+
+  h2 { margin: 0; font: 500 clamp(2.5rem, 5vw, 4rem)/1.05 var(--titulo); }
+  em { color: var(--bordo); }
+
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 3rem);
+    margin-top: 2rem;
+  }
+
+  :global(html:has(#galeria dialog[open])) { overflow: hidden; }
+
+  dialog {
+    width: min(94vw, 50rem);
+    max-width: none;
+    max-height: 94dvh;
+    padding: 0;
+    border: 0;
+    background: var(--azul);
+    color: var(--marfim);
+  }
+
+  dialog::backdrop { background: rgb(5 10 18 / 88%); }
+  .barra, .legenda {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .5rem 1rem;
+    gap: 1rem;
+  }
+
+  .barra { color: var(--latao); }
+  .visor { position: relative; }
+  img {
+    display: block;
+    width: 100%;
+    height: min(61dvh, 40rem);
+    object-fit: contain;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  button {
+    background: var(--azul);
+    color: var(--marfim);
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--latao);
+    border-radius: 50%;
+    font-size: 1.35rem;
+  }
+
+  .visor button { position: absolute; top: 50%; transform: translateY(-50%); }
+  #anterior { left: .5rem; }
+  #proxima { right: .5rem; }
+  .legenda { padding: 1.25rem; }
+  h3 { margin: 0 0 .25rem; font: 500 1.8rem/1.1 var(--titulo); }
+
+  .legenda a {
+    background: var(--marfim);
+    color: var(--azul);
+    padding: .85rem 1rem;
+    text-align: center;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  button:hover, .legenda a:hover { background: var(--latao); color: var(--azul); }
+  :focus-visible { outline: 2px solid var(--latao); outline-offset: 3px; }
+
+  @media (max-width: 48rem) {
+    .grade { grid-template-columns: 1fr; }
+    .legenda { flex-direction: column; align-items: stretch; }
+    img { height: min(105vw, 94dvh - 15rem); min-height: 10rem; }
+  }
+</style>
